@@ -1655,13 +1655,16 @@ tbody tr.row.sliding { transition: transform 520ms var(--ease); }
   .filters-toggle[aria-expanded="true"] .ft-caret { transform: rotate(180deg); }
 
   /* Inside the sheet the sheet is the container, so the toolbar drops its
-     own box and its rows become a two-column grid. */
-  .controls { margin: 0; background: none; border: 0; border-radius: 0; }
-  .tb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; padding: 0; }
-  .tb-row.tb-sub { border-top: 0; padding: 0.625rem 0 0; gap: 0.625rem; }
-  /* Search is free text and Position is five buttons; neither fits a
-     half-width column, and Club/Playing pair up happily in one. */
-  .f-view, .f-pos, .f-lens, .f-search, .f-sort, .f-month, .tb-end { grid-column: 1 / -1; }
+     own box and becomes one column. Half-width pairs were tried and cut
+     every value to four letters; a sheet has the height to spare. The
+     rows dissolve into the column so Refresh can close the whole form
+     rather than sit between its two halves. */
+  .controls:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem;
+    margin: 0; background: none; border: 0; border-radius: 0;
+  }
+  .tb-row, .tb-row.tb-sub { display: contents; }
+  .tb-end { order: 99; }
   .f-pos .toggle button { padding-left: 0.15rem; padding-right: 0.15rem; }
   .f-lens { flex-direction: column; align-items: stretch; gap: 0.35rem; }
   .fld, .tb-sub .fld, .toggle, .refresh { height: 2.75rem; }
@@ -1978,7 +1981,7 @@ tbody tr.row.sliding { transition: transform 520ms var(--ease); }
       <div class="dlg-id">
         <div class="dlg-titles">
           <div class="dlg-entry" id="filters-title">Filters</div>
-          <div class="dlg-manager" id="filters-sub">League, gameweek, sort and view</div>
+          <div class="dlg-manager" id="filters-sub">View, gameweek and sort</div>
         </div>
         <button type="button" class="dlg-close" data-close aria-label="Close filters">✕</button>
       </div>
@@ -4090,12 +4093,13 @@ function clubTable(rows) {
 function clubList(rows) {
   const events = runEvents();
   const total = rows.length;
+  const most = mostPlayed(rows);
   const body = rows.map((t, i) => {
     const byEvent = fixturesByEvent(t.id);
     const run = clubRun(t);
     return `<div class="crow" tabindex="0" data-club="${t.id}">
       <span class="crank">${i + 1}</span>
-      <span class="cwho"><span class="cn">${esc(t.name)}</span><span class="cs">${esc(t.short)} · £${t.squadValue.toFixed(0)}m</span></span>
+      <span class="cwho"><span class="cn">${esc(t.name)}</span><span class="cs">${esc(t.short)} · £${t.squadValue.toFixed(0)}m${playedNote(t, most)}</span></span>
       ${run == null ? NIL : `<span class="avgcell ${fdrClass(run)}">${run.toFixed(1)}</span>`}
       <span class="cnums">
         <span><b>${t.xgPer90.toFixed(2)}</b> xG ${rankBadge(t.attackRank, total)}</span>
