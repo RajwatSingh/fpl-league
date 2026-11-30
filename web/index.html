@@ -8,9 +8,15 @@
      centre circle and spot from a pitch, in the site's own dark/orange
      palette - the same idiom the portfolio's PitchMarkings component uses. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CiAgPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzE2MTUxYyIvPgogIDxsaW5lIHgxPSI1IiB5MT0iMTYiIHgyPSIyNyIgeTI9IjE2IiBzdHJva2U9IiNjZGNlZDQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2NkY2VkNCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMiIgZmlsbD0iI2UyYTI0ZiIvPgo8L3N2Zz4K">
+<!-- Two voices, two foundries. Satoshi (Fontshare) is the human one -
+     names, captions, prose; Martian Mono (Google) stays the machine's, for
+     every numeral and label, which is what keeps the terminal register. -->
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ── Palette ───────────────────────────────────────────────────────────
    Neutrals carry a blue-violet cast (hue 285) at low chroma; accents sit
@@ -51,8 +57,11 @@
   --radius: 0.25rem;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", ui-sans-serif, sans-serif;
+  --sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  /* The display cut: Satoshi has no condensed width, so the title gets
+     its heaviest weight and tighter tracking instead - the same job,
+     loudness without more width. */
+  --display: "Satoshi", ui-sans-serif, system-ui, sans-serif;
 
   /* The mown band. A real pitch's stripes are obvious; these cannot be,
      because a whole league table is read through them - at any step wide
@@ -115,15 +124,14 @@ body {
   gap: 0.5rem 1rem; flex-wrap: wrap;
   padding: 0.85rem 0.9rem 0.7rem;
 }
-/* Condensed, and only here. A league name is the one string on the page
-   that is somebody's joke rather than a number, and it is also the one
-   that can run to forty characters - the width that suits both is the one
-   newspaper league tables have always been set in. */
+/* Display weight, and only here. A league name is the one string on the
+   page that is somebody's joke rather than a number, so it is the one
+   that gets to be loud. */
 .league {
   margin: 0;
-  font-family: var(--cond); font-weight: 700;
+  font-family: var(--display); font-weight: 900;
   font-size: clamp(1.5rem, 4.6vw, 2.35rem);
-  line-height: 1.04; letter-spacing: -0.015em;
+  line-height: 1.04; letter-spacing: -0.025em;
   color: var(--n8); text-wrap: balance;
   overflow-wrap: anywhere;
 }
