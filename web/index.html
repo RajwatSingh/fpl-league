@@ -100,8 +100,11 @@ body {
 
 /* 78rem was set when ten columns were sharing the slack between them and
    needed the room. With the numbers closed up on the right, that width
-   only bought a wider gutter between a team and its score. */
-.wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+   only bought a wider gutter between a team and its score - so it came
+   down to 68. It is 72 now because the ticker's cells got edges and a 4px
+   gutter between them, and at 68 that pushed the tenth gameweek off the
+   right edge; the league table pays a slightly wider gutter for it. */
+.wrap { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 
 /* ── Masthead ──────────────────────────────────────────────────────────
    The league name used to be the `subject` field of a systemctl-style
@@ -903,16 +906,20 @@ tbody tr.row.leader .who .name { font-size: 0.9375rem; }
    the page, not just in tint, which is the whole point of a ticker: the
    shape of a season should be visible before any number is read.
 
-   Both ends land light enough to need dark text, which is deliberate. The
-   inversion is a third channel on top of hue and lightness, and it is the
-   one that survives a greyscale print of the table.
+   The cells used to be solid blocks of the ramp's colours with dark text
+   inverted on the ends, which was legible and also the loudest thing on
+   the page by a distance - ten saturated slabs a row, four hundred rows.
+   Now each step is a tint of its hue over the dark ground, a hairline of
+   the same hue round it, and text in a light cut of that hue. The two ends
+   still carry the most colour, so the shape of a run survives at a glance;
+   it just no longer has to shout to do it.
 
    None of it carries the value alone: every cell still prints its score.  */
-.fdr1 { --fdr: var(--green);                                      --fdrt: var(--n0); }
-.fdr2 { --fdr: color-mix(in oklch, var(--green) 42%, var(--n2));  --fdrt: var(--n8); }
-.fdr3 { --fdr: var(--n3);                                         --fdrt: var(--n7); }
-.fdr4 { --fdr: color-mix(in oklch, var(--orange) 48%, var(--n2)); --fdrt: var(--n8); }
-.fdr5 { --fdr: var(--rose);                                       --fdrt: var(--n0); }
+.fdr1 { --fh: var(--green);  --fa: 24%; --fb: 52%; --ft: color-mix(in oklch, var(--green) 65%, var(--n8)); }
+.fdr2 { --fh: var(--green);  --fa: 10%; --fb: 28%; --ft: color-mix(in oklch, var(--green) 30%, var(--n8)); }
+.fdr3 { --fh: var(--n6);     --fa: 7%;  --fb: 22%; --ft: var(--n7); }
+.fdr4 { --fh: var(--orange); --fa: 11%; --fb: 30%; --ft: color-mix(in oklch, var(--orange) 40%, var(--n8)); }
+.fdr5 { --fh: var(--rose);   --fa: 24%; --fb: 52%; --ft: color-mix(in oklch, var(--rose) 65%, var(--n8)); }
 
 /* ── The strength band's roll-call ─────────────────────────────────────
    A band filter that silently drops fourteen clubs is asking to be
@@ -1024,34 +1031,40 @@ td.sorted .dim { color: var(--n8); }
    what the widest heading needs, not what the narrowest cell wants. */
 .ticker td.fx, .ticker th.t-gw { width: 2.8rem; min-width: 2.6rem; }
 
-/* Barely any gutter between fixture cells, which is deliberate twice over:
-   it is the width that lets the tenth gameweek fit beside a full stat row,
-   and a run of near-abutting cells reads as one continuous band - which is
-   what the score-only view wants a season to look like. Specificity again:
-   this has to out-rank the nth-child override above, not just follow it. */
+/* A 4px gutter between fixture cells. Near-abutting solid cells used to
+   fuse into one bar of colour, which read as a band but made a single
+   gameweek hard to pick out of it; with tinted cells and their own edges,
+   a small gap keeps each one an object without breaking up the run.
+   Specificity again: this has to out-rank the nth-child override above,
+   not just follow it. */
 .ticker thead th.t-gw:nth-child(n+3), .ticker tbody td.fx:nth-child(n+3) {
-  padding-left: 0.05rem; padding-right: 0.05rem;
+  padding-left: 0.125rem; padding-right: 0.125rem;
 }
 .fx-cell {
-  display: flex; flex-direction: column; gap: 1px;
+  display: flex; flex-direction: column; gap: 2px;
   align-items: stretch; justify-content: center;
 }
 .fx-chip {
   display: flex; align-items: baseline; justify-content: center; gap: 0.15rem;
-  background: var(--fdr); color: var(--fdrt);
-  border-radius: 2px; padding: 0.2rem 0.1rem;
+  background: color-mix(in oklch, var(--fh) var(--fa), transparent);
+  border: 1px solid color-mix(in oklch, var(--fh) var(--fb), transparent);
+  color: var(--ft);
+  border-radius: 3px; padding: 0.15rem 0.1rem;
   font-family: var(--mono); font-size: 0.625rem; line-height: 1.25;
 }
 .fx-chip .o { letter-spacing: 0.02em; }
 /* Away is the marked case: lowercase reads as the quieter of the two at a
    glance, which matches which one is the harder afternoon. */
 .fx-chip.away .o { text-transform: lowercase; }
-.fx-chip .s { font-weight: 700; font-variant-numeric: tabular-nums; opacity: 0.85; }
+.fx-chip .s { font-weight: 600; font-variant-numeric: tabular-nums; opacity: 0.8; }
+/* Score-only drops the opponent, and with it the case that said home or
+   away - so the cell gets the letter back, small and quiet. */
+.fx-chip .ha { font-size: 0.5rem; opacity: 0.55; letter-spacing: 0.04em; }
 /* Score-only: the number is no longer a footnote to the opponent, so it
    drops the dimming and takes the size the opponent had. */
-.fx-chip.solo { justify-content: center; padding: 0.3rem 0.1rem; }
+.fx-chip.solo { justify-content: center; padding: 0.25rem 0.1rem; }
 .fx-chip.solo .s { font-size: 0.75rem; opacity: 1; }
-.fx-chip.nameonly .o { font-weight: 700; }
+.fx-chip.nameonly .o { font-weight: 600; }
 .fx-chip.dbl { padding: 0.1rem 0.1rem; }
 .fx-blank {
   display: block; text-align: center; color: var(--n4);
@@ -1061,10 +1074,6 @@ td.sorted .dim { color: var(--n8); }
    itself - two fixtures can rate 5.5 and only one of them is on a
    Wednesday. A notch on the top edge, not a hue: the ramp is spoken for. */
 .fx-chip.mid { box-shadow: inset 0 2px 0 var(--purple); }
-/* Against the two saturated ends the purple notch has nothing to sit
-   against, so there it goes dark instead - same mark, opposite direction,
-   for the same reason the text inverts. */
-.fx-chip.mid.fdr1, .fx-chip.mid.fdr5 { box-shadow: inset 0 2px 0 color-mix(in oklch, var(--n0) 75%, transparent); }
 
 .pwho { display: flex; flex-direction: column; line-height: 1.25; }
 .pwho .pn { color: var(--n8); display: flex; align-items: center; gap: 0.35rem; }
@@ -1089,9 +1098,11 @@ td.sorted .dim { color: var(--n8); }
 
 .avgcell {
   display: inline-flex; align-items: center; justify-content: center;
-  min-width: 2.2rem; padding: 0.25rem 0.35rem; border-radius: 2px;
-  background: var(--fdr); color: var(--fdrt);
-  font-family: var(--mono); font-size: 0.8125rem; font-weight: 700;
+  min-width: 2.2rem; padding: 0.2rem 0.35rem; border-radius: 3px;
+  background: color-mix(in oklch, var(--fh) var(--fa), transparent);
+  border: 1px solid color-mix(in oklch, var(--fh) var(--fb), transparent);
+  color: var(--ft);
+  font-family: var(--mono); font-size: 0.8125rem; font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1122,7 +1133,7 @@ td.sorted .dim { color: var(--n8); }
    those cells stacking vertically down the page instead of scrolling. */
 .prun {
   grid-column: 1 / -1;
-  display: flex; gap: 2px; overflow-x: auto; padding-bottom: 0.15rem;
+  display: flex; gap: 4px; overflow-x: auto; padding-bottom: 0.15rem;
   scrollbar-width: none;
 }
 .prun::-webkit-scrollbar { display: none; }
@@ -1362,6 +1373,21 @@ td.sorted .dim { color: var(--n8); }
   display: inline-block; width: 3px; height: 0.95rem;
   background: var(--gold); border-radius: 1px;
 }
+
+/* ── Ticker legend ─────────────────────────────────────────────────────
+   One line under each ticker: the scale as the five real cells it is
+   drawn with, then the three marks a cell can carry. Muted throughout -
+   it is a key, not a second table.                                       */
+.fx-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.25rem;
+  margin-top: 0.9rem; font-size: 0.75rem; color: var(--n6);
+}
+.fx-legend .grp { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.fx-scale { display: inline-flex; gap: 4px; }
+.fx-scale .fx-chip { flex-direction: column; align-items: center; gap: 0; padding: 0.15rem 0.45rem; min-width: 3.2rem; cursor: help; }
+.fx-scale .w { font-family: var(--sans); font-size: 0.625rem; opacity: 0.85; }
+.fx-legend .k { display: inline-flex; align-items: center; gap: 0.35rem; cursor: help; }
+.fx-legend .k .fx-chip { min-width: 2.4rem; }
 
 /* ── Tooltip ───────────────────────────────────────────────────────────
    Replaces title= everywhere a mark needs a sentence. The native attribute
@@ -3447,11 +3473,11 @@ function fxChip(f, group) {
   ].filter(Boolean).join(" ");
   // Whatever the cell drops still reaches the reader on hover, so the
   // score-only view is a change of emphasis rather than a loss of detail.
-  const tip = `${f.home ? "vs" : "away at"} ${f.opponent} · GW${f.event} · ${score.toFixed(1)}/10`
+  const tip = `${f.home ? "Home vs" : "Away at"} ${f.opponent} · GW${f.event} · ${score.toFixed(1)}/10`
     + (f.midweek ? " · midweek" : "")
     + (f.restDays && f.restDays <= 4 ? ` · ${f.restDays} days' rest` : "");
   const body = mode === "score"
-    ? `<span class="s">${score.toFixed(1)}</span>`
+    ? `<span class="ha" aria-hidden="true">${f.home ? "H" : "A"}</span><span class="s">${score.toFixed(1)}</span>`
     : mode === "opp"
       ? `<span class="o">${esc(f.opponent)}</span>`
       : `<span class="o">${esc(f.opponent)}</span><span class="s">${score.toFixed(1)}</span>`;
@@ -3604,29 +3630,34 @@ function bandLine() {
   return `<div class="bandline"><span class="bl-lbl">${esc(spec.label)}</span>${chips}</div>`;
 }
 
-function playerNotes(capped) {
-  const items = [
+// The key both tickers share. The scale is drawn with the real cell
+// classes, so it cannot drift from the table above it.
+function tickerLegend() {
+  const scale = [
     ["fdr1", "1–3.4", "kind", "A soft fixture: a weak squad at home, or a defence that has been giving up chances"],
+    ["fdr2", "3.5–4.6", "soft", "Easier than an average Premier League fixture"],
     ["fdr3", "4.7–5.6", "even", "An average Premier League fixture"],
+    ["fdr4", "5.7–6.8", "tough", "Harder than average"],
     ["fdr5", "6.9–10", "brutal", "Away at a strong squad, or against the division's best attack"],
-  ].map(([cls, range, label, tip]) =>
-    `<span class="lg-item" data-tip="${esc(tip)}"><span class="fx-chip ${cls}" aria-hidden="true"><span class="s">${esc(range)}</span></span> ${esc(label)}</span>`
+  ].map(([cls, range, word, tip]) =>
+    `<span class="fx-chip ${cls}" data-tip="${esc(tip)}"><span class="s">${range}</span><span class="w">${word}</span></span>`
   ).join("");
+  return `<div class="fx-legend">
+    <span class="grp"><span class="lbl">Difficulty, 1 easy – 10 hard</span><span class="fx-scale">${scale}</span></span>
+    <span class="grp">
+      <span class="k" data-tip="Upper case is a home fixture"><span class="fx-chip fdr3" aria-hidden="true"><span class="o">ARS</span></span>home</span>
+      <span class="k" data-tip="Lower case is an away fixture"><span class="fx-chip fdr3" aria-hidden="true"><span class="o">ars</span></span>away</span>
+      <span class="k" data-tip="Tuesday to Thursday: a second match in a week, which the score is adjusted for"><span class="fx-chip fdr3 mid" aria-hidden="true"><span class="o">WED</span></span>midweek</span>
+      <span class="k" data-tip="A club with no fixture that gameweek - its players score nothing at all"><span class="fx-blank" aria-hidden="true">—</span>blank</span>
+    </span>
+  </div>`;
+}
 
-  return `<h2 class="eyebrow">reading the ticker</h2>
-    <div class="legend">${items}
-      <span class="lg-item" data-tip="Tuesday to Thursday: a second match in a week, which the score is adjusted for">
-        <span class="fx-chip fdr3 mid" aria-hidden="true"><span class="o">WED</span></span> midweek round</span>
-      <span class="lg-item" data-tip="A club with no fixture that gameweek - the player scores nothing at all">
-        <span class="fx-blank" aria-hidden="true">—</span> blank gameweek</span>
-    </div>
+function playerNotes(capped) {
+  return `${tickerLegend()}
     <div class="notes">
-      <span>Scores run <b>1 (easiest)</b> to <b>10 (hardest)</b> and are rated for the player's own job: a forward's
-        score is about the opponent's defence, a defender's about their attack.${
-          pstate.cells === "score" ? "" : " <b>lowercase</b> opponents are away."}</span>
-      <span>${pstate.cells === "score"
-        ? "Hover a cell for the opponent and the date. "
-        : ""}Select a player for the season line and the reason behind every one of their fixture scores.</span>
+      <span>Scores are rated for the player's own job: a forward's is about the opponent's defence, a defender's
+        about their attack. Select a player for the season line and the reason behind every fixture score.</span>
       ${capped}
     </div>`;
 }
@@ -4069,10 +4100,11 @@ function renderClubs() {
 }
 
 function clubNotes(lens) {
-  return `<div class="notes">
+  return `${tickerLegend()}<div class="notes">
     <span><b>Attack</b> is expected goals created per 90 and <b>Defence</b> expected goals conceded per 90,
       both shrunk toward what a squad of that price is expected to do — three or four matches is not enough
-      evidence to be believed on its own. The badge beside each is the club's position in the division.</span>
+      evidence to be believed on its own. The number beside each is the club's position in the division;
+      the top and bottom three are tinted.</span>
     <span>The run is rated <b>for ${esc(lens)}</b>: an attacker's fixture is easy when the opponent's defence
       leaks, a defender's when their attack is toothless, so the same match scores differently for each.</span>
     <span>Select a club for its ratings in full, who is missing, and the reason behind every fixture score.</span>
