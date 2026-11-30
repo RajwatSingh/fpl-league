@@ -1076,25 +1076,41 @@ td.sorted .dim { color: var(--n8); }
 .fx-chip.mid { box-shadow: inset 0 2px 0 var(--purple); }
 
 .pwho { display: flex; flex-direction: column; line-height: 1.25; }
-.pwho .pn { color: var(--n8); display: flex; align-items: center; gap: 0.35rem; }
+.pwho .pn { color: var(--n8); display: flex; align-items: center; gap: 0.4rem; }
 .pwho .pm {
   font-family: var(--mono); font-size: 0.6875rem; color: var(--n6);
   display: flex; align-items: center; gap: 0.4rem;
 }
+/* Position, by hue as well as by word. Four identical grey boxes made a
+   column of positions something to read rather than to see. The word
+   still identifies it - gold and orange, blue and purple are too close
+   for a colour-blind reader to tell apart - so the hue is a second,
+   quieter channel, held to a tint. */
 .ppos {
-  font-family: var(--mono); font-size: 0.5625rem; font-weight: 700;
-  letter-spacing: 0.06em; color: var(--n6);
-  border: 1px solid var(--n4); border-radius: 2px; padding: 0.05rem 0.25rem;
+  font-family: var(--mono); font-size: 0.5625rem; font-weight: 600;
+  letter-spacing: 0.06em; color: var(--pc, var(--n6));
+  background: color-mix(in oklch, var(--pc, var(--n5)) 10%, transparent);
+  border: 1px solid color-mix(in oklch, var(--pc, var(--n4)) 32%, transparent);
+  border-radius: 3px; padding: 0.05rem 0.25rem; cursor: help;
 }
+.ppos.GKP { --pc: var(--gold); }
+.ppos.DEF { --pc: var(--green); }
+.ppos.MID { --pc: var(--blue); }
+.ppos.FWD { --pc: var(--purple); }
 /* Availability is a glyph plus a hue, never the hue alone - the same
-   contract the chip and win badges keep. */
+   contract the chip and win badges keep. Tinted like every other badge
+   now, rather than the one solid fill left on the row. */
 .flag {
-  font-family: var(--mono); font-size: 0.5625rem; font-weight: 700;
-  border-radius: 2px; padding: 0.05rem 0.28rem; line-height: 1.4;
-  color: var(--n0); background: var(--n5);
+  display: inline-flex; align-items: center;
+  font-family: var(--mono); font-size: 0.5625rem; font-weight: 600;
+  border-radius: 3px; padding: 0 0.28rem; line-height: 1.5;
+  font-variant-numeric: tabular-nums; cursor: help;
+  color: var(--fc, var(--n6));
+  background: color-mix(in oklch, var(--fc, var(--n5)) 14%, transparent);
+  border: 1px solid color-mix(in oklch, var(--fc, var(--n5)) 40%, transparent);
 }
-.flag.d { background: var(--orange); }
-.flag.i, .flag.s, .flag.u { background: var(--rose); }
+.flag.d { --fc: var(--orange); }
+.flag.i, .flag.s, .flag.u { --fc: var(--rose); }
 
 .avgcell {
   display: inline-flex; align-items: center; justify-content: center;
@@ -3456,11 +3472,21 @@ function fixturesByEvent(teamId) {
   return map;
 }
 
+const STATUS_WORD = { d: "Doubtful", i: "Injured", s: "Suspended", u: "Unavailable", n: "Not eligible" };
+const POS_NAME = { GKP: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" };
+
 const availFlag = (p) => {
   if (p.status === "a") return "";
   const label = p.chance >= 0 ? `${p.chance}%` : { d: "?", i: "INJ", s: "SUS", u: "OUT" }[p.status] || "OUT";
-  return `<span class="flag ${esc(p.status)}" data-tip="${esc(p.news || "Not fully available")}">${esc(label)}</span>`;
+  // The tooltip leads with what the badge abbreviates, then the club's own
+  // note if there is one - "75%" alone does not say of what.
+  const head = `${STATUS_WORD[p.status] || "Not fully available"}${p.chance >= 0 ? ` · ${p.chance}% chance of playing` : ""}`;
+  const tip = p.news ? `${head}. ${p.news}` : head;
+  return `<span class="flag ${esc(p.status)}" data-tip="${esc(tip)}">${esc(label)}</span>`;
 };
+
+const posTag = (pos) =>
+  `<span class="ppos ${esc(pos)}" data-tip="${esc(POS_NAME[pos] || pos)}">${esc(pos)}</span>`;
 
 function fxChip(f, group) {
   const score = lensScore(f, group);
@@ -3496,7 +3522,7 @@ function fxCell(list, group) {
 function playerIdentity(p) {
   return `<span class="pwho">
     <span class="pn">${esc(p.name)}${availFlag(p)}</span>
-    <span class="pm"><span class="ppos">${esc(p.position)}</span>${esc(p.team)} · £${p.cost.toFixed(1)}</span>
+    <span class="pm">${posTag(p.position)}${esc(p.team)} · £${p.cost.toFixed(1)}</span>
   </span>`;
 }
 
