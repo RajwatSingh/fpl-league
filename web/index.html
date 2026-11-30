@@ -437,6 +437,13 @@ thead th {
    is comparing down the page, which is what needs the air. */
 thead th:nth-child(n+3), tbody td:nth-child(n+3) { padding-left: 1.1rem; padding-right: 1.1rem; }
 thead th:nth-child(-n+2) { text-align: left; }
+/* Words left, numbers right - set per column rather than by position, so a
+   text column that happens to sit among the numbers (Captain) still reads
+   from its first letter. */
+thead th.al-l, tbody td.al-l { text-align: left; }
+/* The column the table is sorted by, tinted top to bottom: the header's
+   blue says which, the band says it without looking up. */
+th.sorted, td.sorted { background: color-mix(in oklch, var(--blue) 6%, transparent); }
 thead th.sortable { cursor: pointer; }
 thead th.sortable:hover { color: var(--blue); }
 thead th[aria-sort] { color: var(--blue); }
@@ -453,21 +460,26 @@ tbody tr.row:hover { background: var(--n1); }
 .rank { font-family: var(--mono); color: var(--n6); font-size: 0.8125rem; }
 .rankcell { display: flex; flex-direction: column; gap: 0.1rem; }
 .rankline { display: flex; align-items: center; gap: 0.35rem; }
-/* Points behind the leader - the thing a rank number alone doesn't say. */
-.gap { font-family: var(--mono); font-size: 0.6875rem; color: var(--n5); }
+/* Points behind the leader - the thing a rank number alone doesn't say.
+   Bare, "−14" sat under "↑2" as a second signed number in the same voice,
+   and the two read as one kind of thing. The unit says which is which. */
+.gap { font-family: var(--mono); font-size: 0.6875rem; color: var(--n5); white-space: nowrap; }
+.gap .u { font-size: 0.5625rem; color: var(--n4); margin-left: 0.15em; letter-spacing: 0.04em; }
 .who { display: flex; flex-direction: column; line-height: 1.3; }
 .who .name { color: var(--n8); }
 .who .team { font-size: 0.75rem; color: var(--n6); }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .dim { color: var(--n6); }
-.faint { color: var(--n4); }
-/* Orange is this palette's numeral hue. It goes on the gameweek score and
-   nothing else in the table: that is the figure people refresh to watch,
-   and it is what the flash below animates, so hue and motion point at the
-   same number. Total is the anchor rather than the drama - brightest
-   neutral, so it still reads first among the plain columns without
-   competing with the live score at either end of the row. */
-.gwpts { font-weight: 500; color: var(--orange); }
+.nil { color: var(--n8); opacity: 0.25; font-family: var(--mono); }
+.move.flat { opacity: 0.25; color: var(--n8); }
+/* The gameweek score used to be orange on every row, which made the
+   loudest column on the page the one that is least settled - and left
+   Total, the number a league table is actually for, looking like the
+   quieter of the two. Now both are neutral, and orange is spent once: on
+   the week's top score, which is the one GW figure worth finding without
+   reading. */
+.gwpts { font-weight: 500; color: var(--n8); }
+.gwpts.top { color: var(--orange); }
 .total { color: var(--n8); font-weight: 500; }
 .hit { color: var(--rose); }
 
@@ -485,7 +497,7 @@ tbody tr.row:hover { background: var(--n1); }
 .move { font-family: var(--mono); font-size: 0.75rem; }
 .move.up { color: var(--green); }
 .move.down { color: var(--rose); }
-.move.flat { color: var(--n4); }
+
 
 /* ── Table drama ───────────────────────────────────────────────────────
    A league table's whole point is the gap between people. The leader gets
@@ -554,7 +566,6 @@ tbody tr.row.leader .who .name { font-size: 0.9375rem; }
 .badges { display: inline-flex; gap: 0.3rem; margin-left: 0.4rem; vertical-align: -1px; }
 .tally { display: inline-flex; align-items: center; gap: 0.35rem; justify-content: flex-end; }
 .tally .n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.tally .n.zero { color: var(--n4); }
 
 /* Season tallies, carried beside the team name - the football convention
    of stars over a crest, where the count is the honours rather than this
@@ -681,7 +692,8 @@ tbody tr.row.leader .who .name { font-size: 0.9375rem; }
   font-family: var(--mono); font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
-.ladder .lbig { font-size: 1.1875rem; font-weight: 500; color: var(--orange); }
+.ladder .lbig { font-size: 1.1875rem; font-weight: 500; color: var(--n8); }
+.ladder .lbig.top { color: var(--orange); }
 .ladder .lbig.none { color: var(--n4); }
 .ladder .lsub { font-size: 0.9375rem; color: var(--n8); margin-top: 0.1rem; }
 
@@ -985,6 +997,10 @@ tbody tr.row.leader .who .name { font-size: 0.9375rem; }
 .ticker th.t-edge, .ticker td.t-edge { border-right: 1px solid var(--n4); }
 .ticker th:last-child, .ticker td:last-child { border-right: 0; }
 
+.ticker th.sorted { background: color-mix(in oklch, var(--blue) 7%, var(--n0)); }
+.ticker th.sortable { cursor: pointer; }
+.ticker th.sortable:hover, .ticker th.sorted { color: var(--blue); }
+td.sorted .dim { color: var(--n8); }
 .ticker tbody tr { cursor: pointer; transition: background 140ms var(--ease); }
 .ticker tbody tr:hover { background: var(--n1); }
 .ticker tbody tr:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
@@ -1128,6 +1144,7 @@ tbody tr.row.leader .who .name { font-size: 0.9375rem; }
 .cwho { display: flex; flex-direction: column; line-height: 1.25; }
 .cwho .cn { color: var(--n8); }
 .cwho .cs { font-family: var(--mono); font-size: 0.6875rem; color: var(--n6); }
+.cwho .inhand { color: var(--blue); cursor: help; }
 
 /* A rating and where it stands. The number is the measurement and the
    position is what it means, so they travel together - "1.80 xGC" asks
@@ -1135,15 +1152,18 @@ tbody tr.row.leader .who .name { font-size: 0.9375rem; }
    does not. */
 .rate { display: inline-flex; align-items: baseline; gap: 0.3rem; justify-content: flex-end; }
 .rate .v { font-family: var(--mono); font-size: 0.8125rem; color: var(--n8); font-variant-numeric: tabular-nums; }
-.rate .r {
-  font-family: var(--mono); font-size: 0.5625rem; color: var(--n0);
-  background: var(--n5); border-radius: 2px; padding: 0.05rem 0.22rem; line-height: 1.4;
+/* Mid-table is muted text: "#7" in the hairline grey, a fact you can read
+   if you look and will not see if you don't. */
+.r {
+  font-family: var(--mono); font-size: 0.5625rem; color: var(--n5);
+  border-radius: 999px; padding: 0.05rem 0.3rem; line-height: 1.4;
+  font-variant-numeric: tabular-nums; border: 1px solid transparent;
 }
-/* Top and bottom of a table are the two positions worth spotting without
-   reading, so they get the only fills. Every other rank stays neutral -
+/* Top and bottom three are the two positions worth spotting without
+   reading, so they get the only tint. Every other rank stays plain text -
    a column where all twenty badges are coloured has ranked nothing. */
-.rate .r.good { background: var(--green); }
-.rate .r.bad  { background: var(--rose); }
+.r.good { color: var(--green); background: color-mix(in oklch, var(--green) 12%, transparent); border-color: color-mix(in oklch, var(--green) 32%, transparent); }
+.r.bad  { color: var(--rose);  background: color-mix(in oklch, var(--rose) 12%, transparent);  border-color: color-mix(in oklch, var(--rose) 32%, transparent); }
 .rate .sub { font-family: var(--mono); font-size: 0.625rem; color: var(--n5); }
 
 .cout { font-family: var(--mono); font-size: 0.75rem; color: var(--n6); }
@@ -1312,7 +1332,6 @@ tbody tr.row.leader .who .name { font-size: 0.9375rem; }
 
 .notes { margin-top: 1.25rem; font-size: 0.8125rem; color: var(--n6); display: grid; gap: 0.3rem; }
 .notes b { color: var(--n7); font-weight: 500; }
-.provisional { color: var(--n7); }
 
 /* ── Legend ────────────────────────────────────────────────────────────
    Every mark here is the real thing, rendered from the same classes the
@@ -1661,7 +1680,7 @@ tbody tr.row.sliding { transition: transform 520ms var(--ease); }
   /* The eyebrow over the ladder only ever repeated what the masthead two
      inches above it already says, and cost a line of a small screen. The
      provisional note and the legend's headings keep theirs. */
-  .panel-head { display: none; }
+  .panel-head:not(:has(.pill)) { display: none; }
 
   /* The legend is a reference, not part of the reading, so it collapses to
      one column and gives its marks room rather than squeezing to two. */
@@ -2354,10 +2373,17 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 // aria-hidden: every icon on this page sits beside a word or a numeral that
 // already says what it is, so an accessible name here would only make a
 // screen reader read the same thing twice.
+// The one empty-cell mark. It used to be two - a middle dot for "nothing
+// happened" and a dash for "not applicable" - which was a distinction no
+// reader was ever told about, and the dot at 11px read as a speck of dust.
+// One dash, at a quarter strength: present enough to say the cell is empty
+// on purpose, quiet enough that a column of them is not a column.
+const NIL = '<span class="nil" aria-label="none">—</span>';
+
 const icon = (name) => `<svg class="ic" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
 
 function movement(rank, lastRank) {
-  if (!lastRank || !rank || lastRank === rank) return '<span class="move flat" aria-hidden="true">·</span>';
+  if (!lastRank || !rank || lastRank === rank) return '<span class="move flat" aria-hidden="true">—</span>';
   const d = lastRank - rank;
   // The glyph carries the meaning; colour is the second channel only.
   return d > 0
@@ -2373,10 +2399,12 @@ function meter(value, max) {
 // The rank number alone says a position; it doesn't say the margin. Every
 // row but the leader's gets how many points behind they are - the number
 // that actually carries a league table's stakes.
+const gapMark = (n) => `<span class="gap">−${n}<span class="u">pts</span></span>`;
+
 function rankCell(r, ctx, extra) {
   const gap = r.leagueRank === 1 || ctx.leaderTotal == null
     ? ""
-    : `<span class="gap">−${ctx.leaderTotal - r.total}</span>`;
+    : gapMark(ctx.leaderTotal - r.total);
   return `<span class="rankcell"><span class="rankline"><span class="rank">${r.leagueRank}</span>${extra ? " " + extra : ""}</span>${gap}</span>`;
 }
 
@@ -2385,56 +2413,59 @@ const gwCols = [
   { key: "leagueRank", label: "#", sortLabel: "League rank", cell: (r, ctx) => rankCell(r, ctx, movement(r.leagueRank, r.lastRank)) },
   { key: "manager", label: "Team", cell: (r) =>
       `<span class="who"><span class="name">${esc(r.entry)}${weekBadges(r)}</span><span class="team">${esc(r.manager)}</span></span>` },
-  { key: "netPoints", label: "GW", sortLabel: "GW points", num: true, cell: (r) => r.played
-      ? `<span class="num gwpts${state.flashed && state.flashed.has(r.entryId) ? " flash" : ""}">${r.netPoints}</span>`
-      : '<span class="faint">—</span>',
+  { key: "netPoints", label: "GW", sortLabel: "GW points", num: true, tip: "Gameweek points, net of any transfer hit. The week's top score is picked out in orange.", cell: (r) => r.played
+      ? `<span class="num gwpts${r.wonGw ? " top" : ""}${state.flashed && state.flashed.has(r.entryId) ? " flash" : ""}">${r.netPoints}</span>`
+      : NIL,
     title: (r) => r.played ? `${r.grossPoints} scored${r.hit ? ` − ${r.hit} hit` : ""} = ${r.netPoints}` : "not in this gameweek" },
-  { key: "hit", label: "Hit", num: true, has: (rows) => rows.some((r) => r.hit),
-    cell: (r) => r.hit ? hitBadge(r.hit, `${r.grossPoints} scored − ${r.hit} for transfers = ${r.netPoints}`) : '<span class="faint">·</span>' },
-  { key: "bench", label: "Bench", num: true, cell: (r) => r.played
+  { key: "hit", label: "Hit", num: true, tip: "Points taken off for extra transfers this gameweek", has: (rows) => rows.some((r) => r.hit),
+    cell: (r) => r.hit ? hitBadge(r.hit, `${r.grossPoints} scored − ${r.hit} for transfers = ${r.netPoints}`) : NIL },
+  { key: "bench", label: "Bench", num: true, tip: "Points scored by substitutes who were not played", cell: (r) => r.played
       ? `<span class="num val">${r.bench}</span>${r.benchDerived ? '<span class="derived" data-tip="Bench Boost week: the API reports 0, so this is recomputed from picks + live points">*</span>' : ""}`
-      : '<span class="faint">—</span>' },
-  { key: "chip", label: "Chip", has: (rows) => rows.some((r) => r.chip),
-    cell: (r) => r.chip ? chipBadge(r.chip) : '<span class="faint">·</span>' },
+      : NIL },
+  { key: "chip", label: "Chip", align: "l", tip: "Chip played this gameweek: WC wildcard, FH free hit, BB bench boost, TC triple captain", has: (rows) => rows.some((r) => r.chip),
+    cell: (r) => r.chip ? chipBadge(r.chip) : NIL },
   // "TF" is our word for it, not the reader's.
-  { key: "transfers", label: "Transfers", num: true, has: (rows) => rows.some((r) => r.transfers),
-    cell: (r) => r.transfers ? `<span class="num dim">${r.transfers}</span>` : '<span class="faint">·</span>' },
-  { key: "captain", label: "Captain", cell: (r) => r.captain ? `<span class="dim">${esc(r.captain)}</span>` : '<span class="faint">—</span>' },
-  { key: "toPlay", label: "To play", num: true, has: (rows) => rows.some((r) => r.toPlay),
+  { key: "transfers", label: "Transfers", num: true, tip: "Players swapped in this gameweek", has: (rows) => rows.some((r) => r.transfers),
+    cell: (r) => r.transfers ? `<span class="num dim">${r.transfers}</span>` : NIL },
+  { key: "captain", label: "Captain", align: "l", tip: "Whoever this team doubled", cell: (r) => r.captain ? `<span class="dim">${esc(r.captain)}</span>` : NIL },
+  { key: "toPlay", label: "To play", num: true, tip: "Players whose match has not kicked off yet", has: (rows) => rows.some((r) => r.toPlay),
     cell: (r) => r.played
       ? `<span class="num${r.toPlay ? "" : " dim"}">${r.toPlay}</span>`
-      : '<span class="faint">—</span>',
+      : NIL,
     title: (r) => r.played ? `${r.toPlay} yet to play · ${r.playingNow} playing now · ${r.finishedPlaying} finished (of ${r.squadCount})` : "not in this gameweek" },
-  { key: "total", label: "Total", num: true, cell: (r) => `<span class="num total">${r.total}</span>` },
+  { key: "total", label: "Total", num: true, tip: "Season points, net of every hit", cell: (r) => `<span class="num total">${r.total}</span>` },
 ];
 
 const seasonCols = [
   { key: "leagueRank", label: "#", sortLabel: "League rank", cell: (r, ctx) => rankCell(r, ctx) },
   { key: "manager", label: "Team", cell: (r) => `<span class="who"><span class="name">${esc(r.entry)}</span><span class="team">${esc(r.manager)}</span></span>` },
-  { key: "total", label: "Total", num: true, cell: (r) => `<span class="num gwpts">${r.total}</span>` },
-  { key: "gwWins", label: "Wins", sortLabel: "Gameweek wins", num: true, has: (rows) => rows.some((r) => r.gwWins),
+  { key: "total", label: "Total", num: true, tip: "Season points, net of every hit", cell: (r) => `<span class="num total">${r.total}</span>` },
+  { key: "gwWins", label: "Wins", sortLabel: "Gameweek wins", num: true, tip: "Gameweeks this team posted the top score", has: (rows) => rows.some((r) => r.gwWins),
     cell: (r) =>
       seasonTally(r.gwWins, "win", "star", r.gwWinWeeks && r.gwWinWeeks.map((w) => "GW" + w), "Gameweek wins:") },
-  { key: "monthWins", label: "Months", sortLabel: "Month wins", num: true, has: (rows) => rows.some((r) => r.monthWins),
+  { key: "monthWins", label: "Months", sortLabel: "Month wins", num: true, tip: "Calendar months this team topped", has: (rows) => rows.some((r) => r.monthWins),
     cell: (r) =>
       seasonTally(r.monthWins, "win", "diamond", r.monthWinNames, "Months won:") },
-  { key: "benchTotal", label: "Benched", num: true, cell: (r, ctx) => `<span class="bench">${meter(r.benchTotal, ctx.maxBench)}<span class="num val">${r.benchTotal}</span></span>` },
-  { key: "hitsTotal", label: "Hits", num: true, has: (rows) => rows.some((r) => r.hitsTotal),
-    cell: (r) => r.hitsTotal ? hitBadge(r.hitsTotal, `${r.hitsTotal} points taken off for transfers this season`) : '<span class="faint">·</span>' },
-  { key: "transfersTotal", label: "Transfers", num: true, cell: (r) => `<span class="num dim">${r.transfersTotal}</span>` },
-  { key: "bestGwPoints", label: "Best GW", num: true, cell: (r) => r.bestGw ? `<span class="num">${r.bestGwPoints}</span> <span class="dim">GW${r.bestGw}</span>` : '<span class="faint">—</span>' },
-  { key: "benchWins", label: "Bench wins", sortLabel: "Bench wins", num: true, has: (rows) => rows.some((r) => r.benchWins),
+  { key: "benchTotal", label: "Benched", num: true, tip: "Points left on the bench all season", cell: (r, ctx) => `<span class="bench">${meter(r.benchTotal, ctx.maxBench)}<span class="num val">${r.benchTotal}</span></span>` },
+  { key: "hitsTotal", label: "Hits", num: true, tip: "Points taken off for extra transfers all season", has: (rows) => rows.some((r) => r.hitsTotal),
+    cell: (r) => r.hitsTotal ? hitBadge(r.hitsTotal, `${r.hitsTotal} points taken off for transfers this season`) : NIL },
+  { key: "transfersTotal", label: "Transfers", num: true, tip: "Players swapped in all season", cell: (r) => `<span class="num dim">${r.transfersTotal}</span>` },
+  { key: "bestGwPoints", label: "Best GW", num: true, tip: "Highest single-gameweek score, and which week", cell: (r) => r.bestGw ? `<span class="num">${r.bestGwPoints}</span> <span class="dim">GW${r.bestGw}</span>` : NIL },
+  { key: "benchWins", label: "Bench wins", sortLabel: "Bench wins", num: true, tip: "Gameweeks this team left the most points on its bench", has: (rows) => rows.some((r) => r.benchWins),
     cell: (r) =>
       seasonTally(r.benchWins, "benchwin", "bench", r.benchWinWeeks && r.benchWinWeeks.map((w) => "GW" + w), "Bench wins:") },
-  { key: "chips", label: "Chips used", nosort: true, has: (rows) => rows.some((r) => r.chipsUsed && r.chipsUsed.length),
+  { key: "chips", label: "Chips used", nosort: true, align: "l", tip: "Every chip played so far, with the gameweek it was played in", has: (rows) => rows.some((r) => r.chipsUsed && r.chipsUsed.length),
     cell: (r) => (r.chipsUsed && r.chipsUsed.length)
       ? r.chipsUsed.map((c) => chipBadge(chipLabel(c.name), c.event)).join(" ")
-      : '<span class="faint">·</span>' },
+      : NIL },
 ];
 
 // Rank columns sort ascending (1 is best); every other column is a magnitude
 // where the interesting end is the top. One definition, used by both the
 // dropdown and the column headers.
+// One arrow convention for every sort on the page: up is ascending.
+const arrow = (dir) => (dir === 1 ? "↑" : "↓");
+
 function defaultDir(key) {
   return key === "leagueRank" ? 1 : -1;
 }
@@ -2500,7 +2531,7 @@ function tally(kind, ic, n, weeks, noun) {
 }
 
 function seasonTally(n, cls, ic, labels, verb) {
-  if (!n) return '<span class="tally"><span class="n zero">·</span></span>';
+  if (!n) return `<span class="tally">${NIL}</span>`;
   const t = `${verb} ${(labels || []).join(", ")}`;
   return `<span class="tally" data-tip="${esc(t)}"><span class="badge ${cls}">${icon(ic)}</span><span class="n">${n}</span></span>`;
 }
@@ -2643,10 +2674,10 @@ function ladderRow(o, i) {
   return `<div class="lrow${o.leader ? " leader" : ""}" style="--i:${Math.min(i, 30)}"
        data-entry="${o.entryId}" tabindex="0" role="button" aria-haspopup="dialog">
     <span class="lrank"><span class="n">${o.rank}</span>${o.move || ""}${
-      o.gap != null ? `<span class="gap">−${o.gap}</span>` : ""}</span>
+      o.gap != null ? gapMark(o.gap) : ""}</span>
     <span class="lwho"><span class="lname">${esc(o.entry)}</span><span class="lmgr">${esc(o.manager)}</span></span>
     <span class="lnum">
-      <span class="lbig${o.big == null ? " none" : ""}">${o.big == null ? "—" : o.big}</span>
+      <span class="lbig${o.big == null ? " none" : ""}${o.top ? " top" : ""}">${o.big == null ? "—" : o.big}</span>
       ${o.sub != null ? `<span class="lsub">${o.sub}</span>` : ""}
     </span>
     <span class="lrail">${o.rail}</span>
@@ -2685,6 +2716,7 @@ function ladder(view, rows, ctx, fresh) {
       entryId: r.entryId, entry: r.entry, manager: r.manager,
       rank: r.leagueRank, leader: r.leagueRank === 1,
       move: movement(r.leagueRank, r.lastRank),
+      top: r.wonGw,
       big: r.played
         ? `<span class="${state.flashed && state.flashed.has(r.entryId) ? "flash" : ""}">${r.netPoints}</span>`
         : null,
@@ -2743,18 +2775,25 @@ function render(fresh) {
 
   const phone = isMobile();
 
+  // A column's class is its alignment plus whether it is the sort - the
+  // same on the header and every cell, so the tint runs the full height.
+  const colClass = (c) => [c.align === "l" ? "al-l" : "", c.key === key ? "sorted" : ""].filter(Boolean).join(" ");
+  const tipAttr = (c) => c.tip ? ` data-tip="${esc(c.tip)}"` : "";
+
   const head = phone ? "" : cols.map((c) => {
-    if (c.nosort) return `<th scope="col">${esc(c.label)}</th>`;
+    const cc = colClass(c);
+    if (c.nosort) return `<th scope="col"${cc ? ` class="${cc}"` : ""}${tipAttr(c)}>${esc(c.label)}</th>`;
     const active = c.key === key;
     const caret = active ? `<span class="caret">${dir === 1 ? "↑" : "↓"}</span>` : "";
     const sortAttr = active ? ` aria-sort="${dir === 1 ? "ascending" : "descending"}"` : "";
-    return `<th scope="col" class="sortable" data-key="${c.key}" tabindex="0" role="button"${sortAttr}>${esc(c.label)} ${caret}</th>`;
+    return `<th scope="col" class="sortable ${cc}" data-key="${c.key}" tabindex="0" role="button"${sortAttr}${tipAttr(c)}>${esc(c.label)} ${caret}</th>`;
   }).join("");
 
   const body = phone ? "" : rows.map((r, i) => {
     const cells = cols.map((c) => {
       const t = c.title ? ` data-tip="${esc(c.title(r))}"` : "";
-      return `<td${t}>${c.cell(r, ctx)}</td>`;
+      const cc = colClass(c);
+      return `<td${cc ? ` class="${cc}"` : ""}${t}>${c.cell(r, ctx)}</td>`;
     }).join("");
     const rowClass = `row${r.leagueRank === 1 ? " leader" : ""}`;
     return `<tr class="${rowClass}" style="--i:${Math.min(i, 30)}" data-entry="${r.entryId}" tabindex="0" role="button" aria-haspopup="dialog">${cells}</tr>`;
@@ -2773,9 +2812,12 @@ function render(fresh) {
   const label = season ? `season to ${esc(rep.event.name)}` : esc(rep.event.name);
 
   const before = rowPositions();
+  const pill = rep.provisional && !season
+    ? '<span class="pill amber" tabindex="0" data-tip="Not finalised yet: bonus points, gameweek ranks and bench points can still move.">provisional</span>'
+    : "";
+
   $("panel").innerHTML = `
-    <h2 class="eyebrow panel-head">${label}</h2>
-    ${rep.provisional && !season ? '<p class="provisional">This gameweek is not finalised — bonus, gameweek ranks and bench points can still move.</p>' : ""}
+    <h2 class="eyebrow panel-head">${label}${pill}</h2>
     ${list}
     ${notes(state.view)}`;
   flipRows(before);
@@ -2828,18 +2870,18 @@ function renderMonthly(rep) {
     ? `<div class="ladder">${ladderHead("monthly")}${ph.standings.map((r, i) => ladderRow({
         entryId: r.entryId, entry: r.entry, manager: r.manager,
         rank: i + 1, leader: i === 0,
-        big: r.points, sub: null,
+        big: r.points, sub: null, top: r.won,
         gap: i === 0 ? null : leaderPoints - r.points,
         rail: r.won ? monthWin : "",
       }, i)).join("")}</div>`
     : `<div class="table-scroll"><table><thead><tr>
-      <th scope="col">#</th><th scope="col">Team</th><th scope="col">Points</th>
+      <th scope="col">#</th><th scope="col">Team</th><th scope="col" class="sorted" data-tip="Points across this month's gameweeks, net of hits">Points</th>
     </tr></thead><tbody>${ph.standings.map((r, i) => `
     <tr class="row${i === 0 ? " leader" : ""}" style="--i:${Math.min(i, 30)}"
         data-entry="${r.entryId}" tabindex="0" role="button" aria-haspopup="dialog">
-      <td><span class="rankcell"><span class="rankline"><span class="rank">${i + 1}</span></span>${i === 0 ? "" : `<span class="gap">−${leaderPoints - r.points}</span>`}</span></td>
+      <td><span class="rankcell"><span class="rankline"><span class="rank">${i + 1}</span></span>${i === 0 ? "" : gapMark(leaderPoints - r.points)}</span></td>
       <td><span class="who"><span class="name">${esc(r.entry)}${r.won ? `<span class="badges">${monthWin}</span>` : ""}</span><span class="team">${esc(r.manager)}</span></span></td>
-      <td><span class="num gwpts">${r.points}</span></td>
+      <td class="sorted"><span class="num gwpts${r.won ? " top" : ""}">${r.points}</span></td>
     </tr>`).join("")}</tbody></table></div>`;
 
   // The month's own eyebrow stays on a phone: unlike "Gameweek 3", which the
@@ -2905,9 +2947,9 @@ function dialogStats(r) {
     return [
       stat(r.total, "Total", "gwpts"),
       stat(r.bestGw ? `${r.bestGwPoints}` : "—", r.bestGw ? `Best · GW${r.bestGw}` : "Best GW"),
-      stat(r.gwWins || "·", "GW wins"),
+      stat(r.gwWins || "—", "GW wins"),
       stat(r.benchTotal, "Benched"),
-      stat(r.hitsTotal ? `−${r.hitsTotal}` : "·", "Hits", r.hitsTotal ? "hit" : ""),
+      stat(r.hitsTotal ? `−${r.hitsTotal}` : "—", "Hits", r.hitsTotal ? "hit" : ""),
     ];
   }
   if (state.view === "monthly") {
@@ -2916,16 +2958,16 @@ function dialogStats(r) {
     return [
       stat(st ? st.points : "—", ph ? ph.name : "Month", "gwpts"),
       stat(r.total, "Season total"),
-      stat(r.gwWins || "·", "GW wins"),
-      stat(r.benchWins || "·", "Bench wins"),
+      stat(r.gwWins || "—", "GW wins"),
+      stat(r.benchWins || "—", "Bench wins"),
     ];
   }
   return [
     stat(r.played ? r.netPoints : "—", "GW points", "gwpts"),
     stat(r.total, "Total"),
     stat(r.played ? r.bench : "—", "Bench"),
-    stat(r.hit ? `−${r.hit}` : "·", "Hit", r.hit ? "hit" : ""),
-    stat(r.transfers || "·", "Transfers"),
+    stat(r.hit ? `−${r.hit}` : "—", "Hit", r.hit ? "hit" : ""),
+    stat(r.transfers || "—", "Transfers"),
   ];
 }
 
@@ -3140,7 +3182,7 @@ const MARK = {
   benchTally: `<span class="honour honour-bench">${icon("bench")}<span class="s">2</span></span>`,
   leader: '<span class="lg-edge"></span><span class="rank" style="color:var(--gold)">1</span>',
   move: '<span class="move up">↑3</span><span class="move down">↓2</span>',
-  gap: '<span class="gap">−12</span>',
+  gap: '<span class="gap">−12<span class="u">pts</span></span>',
   chip: `<span class="badge chip">BB</span>`,
   hit: `<span class="badge hitb">${icon("card")}−4</span>`,
   cap: `<span class="fact f-cap">${icon("arm")}<span class="v">Haaland</span></span>`,
@@ -3309,7 +3351,7 @@ function fillPlayerSorts() {
   $("psort").value = pstate.sort.key;
   // The arrow is drawn from state rather than left at whatever the markup
   // said, so the default sort's direction and its indicator agree.
-  $("psortdir").textContent = pstate.sort.dir === 1 ? "↓" : "↑";
+  $("psortdir").textContent = arrow(pstate.sort.dir);
 }
 
 const teamById = (id) =>
@@ -3435,31 +3477,52 @@ function playerIdentity(p) {
 const avgCell = (p) =>
   p.fixtures
     ? `<span class="avgcell ${fdrClass(p.fixScore)}" data-tip="${esc(`Mean difficulty over ${p.fixtures} fixture${p.fixtures === 1 ? "" : "s"}`)}">${p.fixScore.toFixed(1)}</span>`
-    : '<span class="faint">—</span>';
+    : NIL;
+
+// A heading in one of the two ticker tables. The sortable ones carry the
+// same key the Sort dropdown uses, so clicking a heading and picking it
+// from the list are one act with one state - as in the league table.
+function tickTh(label, { key, sort, tip, cls } = {}) {
+  const on = key && sort.key === key;
+  const classes = [cls, key ? "sortable" : "", on ? "sorted" : ""].filter(Boolean).join(" ");
+  return `<th scope="col"${classes ? ` class="${classes}"` : ""}${
+    key ? ` data-skey="${key}" tabindex="0" role="button"` : ""}${
+    on ? ` aria-sort="${sort.dir === 1 ? "ascending" : "descending"}"` : ""}${
+    tip ? ` data-tip="${esc(tip)}"` : ""}>${esc(label)}${
+    on ? ` <span class="caret">${arrow(sort.dir)}</span>` : ""}</th>`;
+}
+
+// The matching cell class: the column's own class plus the sort tint.
+const tickTd = (sort, key, cls) => {
+  const c = [cls, sort.key === key ? "sorted" : ""].filter(Boolean).join(" ");
+  return c ? ` class="${c}"` : "";
+};
 
 function playerTable(rows) {
   const events = runEvents();
+  const so = pstate.sort;
+  const n = pstate.board ? pstate.board.horizon : 10;
   const head = `<tr>
-    <th scope="col" class="t-who">Player</th>
-    <th scope="col">Pts</th>
-    <th scope="col">Form</th>
-    <th scope="col">xGI</th>
-    <th scope="col" data-tip="Defensive contributions this season - tackles, interceptions, blocks and recoveries, the stat that scores points for defenders and midfielders">DefCon</th>
-    <th scope="col">Own</th>
-    <th scope="col" class="t-edge">Run</th>
+    ${tickTh("Player", { key: "name", sort: so, cls: "t-who" })}
+    ${tickTh("Pts", { key: "points", sort: so, tip: "Total FPL points this season" })}
+    ${tickTh("Form", { key: "form", sort: so, tip: "Average points per match over the last 30 days" })}
+    ${tickTh("xGI", { key: "xgi", sort: so, tip: "Expected goal involvement this season: expected goals plus expected assists" })}
+    ${tickTh("DefCon", { key: "defCon", sort: so, tip: "Defensive contributions this season - tackles, interceptions, blocks and recoveries, the stat that scores points for defenders and midfielders" })}
+    ${tickTh("Own", { key: "selected", sort: so, tip: "Share of all FPL managers who own this player" })}
+    ${tickTh("Run", { key: "fixScore", sort: so, cls: "t-edge", tip: `Mean difficulty of the next ${n} gameweeks, 1 easiest to 10 hardest, rated for this player's position` })}
     ${events.map((e) => `<th scope="col" class="t-gw">GW${e}</th>`).join("")}
   </tr>`;
 
   const body = rows.map((p) => {
     const byEvent = fixturesByEvent(p.teamId);
     return `<tr tabindex="0" data-player="${p.id}">
-      <td class="t-who">${playerIdentity(p)}</td>
-      <td><span class="num gwpts">${p.points}</span></td>
-      <td><span class="num dim">${p.form.toFixed(1)}</span></td>
-      <td><span class="num dim">${(p.xg + p.xa).toFixed(1)}</span></td>
-      <td><span class="num dim">${p.defCon}</span></td>
-      <td><span class="num dim">${p.selected.toFixed(1)}%</span></td>
-      <td class="t-edge">${avgCell(p)}</td>
+      <td${tickTd(so, "name", "t-who")}>${playerIdentity(p)}</td>
+      <td${tickTd(so, "points")}><span class="num total">${p.points}</span></td>
+      <td${tickTd(so, "form")}><span class="num dim">${p.form.toFixed(1)}</span></td>
+      <td${tickTd(so, "xgi")}><span class="num dim">${(p.xg + p.xa).toFixed(1)}</span></td>
+      <td${tickTd(so, "defCon")}><span class="num dim">${p.defCon}</span></td>
+      <td${tickTd(so, "selected")}><span class="num dim">${p.selected.toFixed(1)}%</span></td>
+      <td${tickTd(so, "fixScore", "t-edge")}>${avgCell(p)}</td>
       ${events.map((e) => `<td class="fx">${fxCell(byEvent.get(e), p.group)}</td>`).join("")}
     </tr>`;
   }).join("");
@@ -3877,7 +3940,7 @@ function fillClubSorts() {
     (c) => `<option value="${c.key}">${esc(c.label)}</option>`
   ).join("");
   $("csort").value = cstate.sort.key;
-  $("csortdir").textContent = cstate.sort.dir === 1 ? "↓" : "↑";
+  $("csortdir").textContent = arrow(cstate.sort.dir);
 }
 
 function sortedClubs() {
@@ -3898,7 +3961,7 @@ function sortedClubs() {
 function rankBadge(rank, total) {
   if (!rank) return "";
   const cls = rank <= 3 ? " good" : rank > total - 3 ? " bad" : "";
-  return `<span class="r${cls}">${rank}</span>`;
+  return `<span class="r${cls}">#${rank}</span>`;
 }
 
 function rate(value, rank, total, sub, tip) {
@@ -3915,17 +3978,33 @@ const outCell = (t) => {
   return `<span class="cout${pct >= 8 ? " hurt" : ""}" data-tip="${esc(tip)}">${pct}%</span>`;
 };
 
+// Clubs play in step for most of a season, so "11 played" on all twenty
+// rows was one fact printed twenty times. It is said once, in the heading,
+// and a row only mentions it when it is the exception - a game in hand.
+const mostPlayed = (teams) => Math.max(0, ...teams.map((t) => t.played));
+
+function playedNote(t, most) {
+  const behind = most - t.played;
+  return behind > 0
+    ? ` · <span class="inhand" data-tip="${esc(`${t.played} played, ${behind} fewer than most clubs`)}">${behind} in hand</span>`
+    : "";
+}
+
 function clubTable(rows) {
   const events = runEvents();
   const total = rows.length;
+  const most = mostPlayed(rows);
+  const so = cstate.sort;
+  const n = pstate.board ? pstate.board.horizon : 10;
+  const lens = cstate.lens === "def" ? "defenders" : "attackers";
   const head = `<tr>
     <th scope="col" class="c-rank">#</th>
-    <th scope="col" class="t-who">Club</th>
-    <th scope="col" data-tip="Combined price of the fifteen most expensive players at the club">Squad</th>
-    <th scope="col" data-tip="Expected goals created per 90 minutes, and where that ranks">Attack</th>
-    <th scope="col" data-tip="Expected goals conceded per 90 minutes, and where that ranks. Lower is better, so 1st is the tightest defence">Defence</th>
-    <th scope="col" data-tip="Share of this season's minutes belonging to players who are currently unavailable">Out</th>
-    <th scope="col" class="t-edge" data-tip="Mean difficulty of the run below, through the selected lens">Run</th>
+    ${tickTh("Club", { key: "name", sort: so, cls: "t-who" })}
+    ${tickTh("Squad", { key: "squadValue", sort: so, tip: "Combined price of the fifteen most expensive players at the club, and where that ranks" })}
+    ${tickTh("Attack", { key: "attack", sort: so, tip: "Expected goals created per 90 minutes, and where that ranks" })}
+    ${tickTh("Defence", { key: "defence", sort: so, tip: "Expected goals conceded per 90 minutes, and where that ranks. Lower is better, so #1 is the tightest defence" })}
+    ${tickTh("Out", { key: "injuryBurden", sort: so, tip: "Share of the squad currently unavailable - injured, suspended or doubtful - weighted by the minutes those players have played this season" })}
+    ${tickTh("Run", { key: "run", sort: so, cls: "t-edge", tip: `Average fixture difficulty across the next ${n} gameweeks, 1 easiest to 10 hardest, rated for ${lens}` })}
     ${events.map((e) => `<th scope="col" class="t-gw">GW${e}</th>`).join("")}
   </tr>`;
 
@@ -3934,15 +4013,15 @@ function clubTable(rows) {
     const run = clubRun(t);
     return `<tr tabindex="0" data-club="${t.id}">
       <td class="c-rank"><span class="crank">${i + 1}</span></td>
-      <td class="t-who"><span class="cwho"><span class="cn">${esc(t.name)}</span><span class="cs">${esc(t.short)} · ${t.played} played</span></span></td>
-      <td>${rate(`£${t.squadValue.toFixed(0)}m`, t.squadRank, total, "",
+      <td${tickTd(so, "name", "t-who")}><span class="cwho"><span class="cn">${esc(t.name)}</span><span class="cs">${esc(t.short)}${playedNote(t, most)}</span></span></td>
+      <td${tickTd(so, "squadValue")}>${rate(`£${t.squadValue.toFixed(0)}m`, t.squadRank, total, "",
         `${t.name} have the ${ordinal(t.squadRank)} most expensive squad of ${total}`)}</td>
-      <td>${rate(t.xgPer90.toFixed(2), t.attackRank, total, "",
+      <td${tickTd(so, "attack")}>${rate(t.xgPer90.toFixed(2), t.attackRank, total, "",
         `${t.xgPer90.toFixed(2)} xG per 90 · ${t.gfPer90.toFixed(2)} actually scored · ${ordinal(t.attackRank)} of ${total}`)}</td>
-      <td>${rate(t.xgcPer90.toFixed(2), t.defenceRank, total, "",
+      <td${tickTd(so, "defence")}>${rate(t.xgcPer90.toFixed(2), t.defenceRank, total, "",
         `${t.xgcPer90.toFixed(2)} xGC per 90 · ${t.gcPer90.toFixed(2)} actually conceded · ${ordinal(t.defenceRank)} tightest of ${total}`)}</td>
-      <td>${outCell(t)}</td>
-      <td class="t-edge">${run == null ? '<span class="faint">—</span>'
+      <td${tickTd(so, "injuryBurden")}>${outCell(t)}</td>
+      <td${tickTd(so, "run", "t-edge")}>${run == null ? NIL
         : `<span class="avgcell ${fdrClass(run)}">${run.toFixed(1)}</span>`}</td>
       ${events.map((e) => `<td class="fx">${fxCell(byEvent.get(e), cstate.lens)}</td>`).join("")}
     </tr>`;
@@ -3960,7 +4039,7 @@ function clubList(rows) {
     return `<div class="crow" tabindex="0" data-club="${t.id}">
       <span class="crank">${i + 1}</span>
       <span class="cwho"><span class="cn">${esc(t.name)}</span><span class="cs">${esc(t.short)} · £${t.squadValue.toFixed(0)}m</span></span>
-      ${run == null ? '<span class="faint">—</span>' : `<span class="avgcell ${fdrClass(run)}">${run.toFixed(1)}</span>`}
+      ${run == null ? NIL : `<span class="avgcell ${fdrClass(run)}">${run.toFixed(1)}</span>`}
       <span class="cnums">
         <span><b>${t.xgPer90.toFixed(2)}</b> xG ${rankBadge(t.attackRank, total)}</span>
         <span><b>${t.xgcPer90.toFixed(2)}</b> xGC ${rankBadge(t.defenceRank, total)}</span>
@@ -3982,7 +4061,8 @@ function renderClubs() {
   }
   const lens = cstate.lens === "def" ? "defenders" : "attackers";
   $("cpanel").innerHTML =
-    `<h2 class="eyebrow">gw${b.event}–${b.event + b.horizon - 1} · ${rows.length} clubs</h2>`
+    `<h2 class="eyebrow">gw${b.event}–${b.event + b.horizon - 1} · ${rows.length} clubs · ${
+      rows.every((t) => t.played === rows[0].played) ? `${rows[0].played} played each` : `up to ${mostPlayed(rows)} played`}</h2>`
     + (isMobile() ? clubList(rows) : clubTable(rows))
     + clubNotes(lens);
   updateScrollHint();
@@ -4068,13 +4148,13 @@ $("ccontrols").addEventListener("submit", (e) => { e.preventDefault(); loadPlaye
 $("csort").addEventListener("change", () => {
   const c = C_SORTS.find((x) => x.key === $("csort").value);
   cstate.sort = { key: c.key, dir: c.dir };
-  $("csortdir").textContent = c.dir === 1 ? "↓" : "↑";
+  $("csortdir").textContent = arrow(c.dir);
   if (pstate.board) renderClubs();
 });
 
 $("csortdir").addEventListener("click", () => {
   cstate.sort = { key: cstate.sort.key, dir: -cstate.sort.dir };
-  $("csortdir").textContent = cstate.sort.dir === 1 ? "↓" : "↑";
+  $("csortdir").textContent = arrow(cstate.sort.dir);
   if (pstate.board) renderClubs();
 });
 
@@ -4089,6 +4169,13 @@ $("chorizon").addEventListener("change", () => {
 wireTabs($("lens-tabs"), (tab) => {
   cstate.lens = tab.id.replace("lens-", "");
   if (pstate.board) renderClubs();
+});
+
+wireHeadSort($("cpanel"), (key) => {
+  headSort(cstate, C_SORTS, key);
+  $("csort").value = cstate.sort.key;
+  $("csortdir").textContent = arrow(cstate.sort.dir);
+  renderClubs();
 });
 
 $("cpanel").addEventListener("click", (e) => {
@@ -4228,13 +4315,13 @@ $("pminutes").addEventListener("change", () => {
 $("psort").addEventListener("change", () => {
   const s = P_SORTS.find((x) => x.key === $("psort").value);
   pstate.sort = { key: s.key, dir: s.dir };
-  $("psortdir").textContent = s.dir === 1 ? "↓" : "↑";
+  $("psortdir").textContent = arrow(s.dir);
   if (pstate.board) renderPlayers();
 });
 
 $("psortdir").addEventListener("click", () => {
   pstate.sort = { key: pstate.sort.key, dir: -pstate.sort.dir };
-  $("psortdir").textContent = pstate.sort.dir === 1 ? "↓" : "↑";
+  $("psortdir").textContent = arrow(pstate.sort.dir);
   if (pstate.board) renderPlayers();
 });
 
@@ -4246,6 +4333,34 @@ $("phorizon").addEventListener("change", () => {
 
 // One delegated handler for both the table and the phone list, so a row
 // added by either renderer is selectable without rewiring.
+// A heading click sorts by that column, and a second click on the same one
+// reverses it - the league table's contract, on the two ticker tables.
+function headSort(st, specs, key) {
+  const spec = specs.find((x) => x.key === key);
+  if (!spec) return;
+  st.sort = st.sort.key === key ? { key, dir: -st.sort.dir } : { key, dir: spec.dir };
+}
+
+function wireHeadSort(panel, apply) {
+  const run = (e) => {
+    const th = e.target.closest && e.target.closest("th[data-skey]");
+    if (!th) return false;
+    apply(th.dataset.skey);
+    return true;
+  };
+  panel.addEventListener("click", (e) => { if (run(e)) e.stopImmediatePropagation(); });
+  panel.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && run(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+  });
+}
+
+wireHeadSort($("ppanel"), (key) => {
+  headSort(pstate, P_SORTS, key);
+  $("psort").value = pstate.sort.key;
+  $("psortdir").textContent = arrow(pstate.sort.dir);
+  renderPlayers();
+});
+
 $("ppanel").addEventListener("click", (e) => {
   const row = e.target.closest("[data-player]");
   if (row) openPlayer(Number(row.dataset.player));
