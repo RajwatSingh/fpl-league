@@ -49,6 +49,12 @@ type ManagerGW struct {
 	// The squad's own worth is Value - Bank.
 	Value int `json:"value"`
 	Bank  int `json:"bank"`
+	// ValueChange is Value minus the value at the manager's previous
+	// gameweek. It is mostly price rises and falls: a transfer moves money
+	// between squad and bank, except that selling a player who has risen
+	// refunds only half the rise, and that lost half shows here too. Nil for
+	// the first gameweek a manager played, which has nothing to compare to.
+	ValueChange *int `json:"valueChange"`
 
 	// Bench is points_on_bench, except during a Bench Boost where the API
 	// reports 0 and we recompute the real figure from picks + live data.
@@ -207,8 +213,9 @@ type ManagerSeason struct {
 
 	// Value and Bank as of the latest gameweek played, in tenths of a
 	// million. Value includes Bank, as on ManagerGW.
-	Value int `json:"value"`
-	Bank  int `json:"bank"`
+	Value       int  `json:"value"`
+	Bank        int  `json:"bank"`
+	ValueChange *int `json:"valueChange"`
 
 	// Weekly honours, tallied across every gameweek played so far.
 	GWWins        int      `json:"gwWins"`
@@ -447,6 +454,7 @@ func (c *Client) BuildReport(ctx context.Context, leagueID int, opts Options) (*
 			gw.Transfers = h.EventTransfers
 			gw.Value = h.Value
 			gw.Bank = h.Bank
+			gw.ValueChange = valueChange(d.history.Current, ev.ID)
 
 			// entry/history/ is cached by FPL and lags well behind live play,
 			// so prefer a live figure while the gameweek is still live.
@@ -731,6 +739,7 @@ func seasonFor(d entryData) ManagerSeason {
 	if n := len(d.history.Current); n > 0 {
 		last := d.history.Current[n-1]
 		s.Value, s.Bank = last.Value, last.Bank
+		s.ValueChange = valueChange(d.history.Current, last.Event)
 	}
 	for _, h := range d.history.Current {
 		s.BenchTotal += h.PointsOnBench
@@ -741,6 +750,26 @@ func seasonFor(d entryData) ManagerSeason {
 		}
 	}
 	return s
+}
+
+// valueChange is the value at gameweek gw minus the value at the latest
+// earlier gameweek the manager played, or nil if either is missing.
+func valueChange(rows []GWHistory, gw int) *int {
+	cur, ok := gwRow(rows, gw)
+	if !ok {
+		return nil
+	}
+	prev, found := GWHistory{}, false
+	for _, h := range rows {
+		if h.Event < gw && (!found || h.Event > prev.Event) {
+			prev, found = h, true
+		}
+	}
+	if !found {
+		return nil
+	}
+	d := cur.Value - prev.Value
+	return &d
 }
 
 func gwRow(rows []GWHistory, gw int) (GWHistory, bool) {

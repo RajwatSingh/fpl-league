@@ -70,7 +70,9 @@ BENCHED column reads 0 for those weeks.
 that left £1.0m unspent still reports `1000`, not `990`. VALUE shows that figure
 as the FPL community quotes it, BANK shows the unspent part, and the squad's own
 worth is the difference (the web page's tooltip spells it out). The gameweek view
-reads the selected week; `-season` reads the latest.
+reads the selected week; `-season` reads the latest. Beside it is the change
+since the manager's previous gameweek: mostly price rises and falls, though
+selling a player who has risen refunds only half the rise, and that shows too.
 
 ## Web UI
 

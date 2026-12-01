@@ -439,6 +439,12 @@ thead th {
    between a side's name and its score - and these are the columns a reader
    is comparing down the page, which is what needs the air. */
 thead th:nth-child(n+3), tbody td:nth-child(n+3) { padding-left: 1.1rem; padding-right: 1.1rem; }
+/* ...unless there is no slack to share out. A live week with a hit, a chip
+   and the Value column is wider than the page, and full gutters there put
+   Total behind a sideways scroll. fitTable() sets this only on a table that
+   overflows, so a quiet week keeps its air. */
+.table-scroll.dense thead th:nth-child(n+3),
+.table-scroll.dense tbody td:nth-child(n+3) { padding-left: 0.7rem; padding-right: 0.7rem; }
 thead th:nth-child(-n+2) { text-align: left; }
 /* Words left, numbers right - set per column rather than by position, so a
    text column that happens to sit among the numbers (Captain) still reads
@@ -2208,6 +2214,7 @@ document.addEventListener("pointerdown", tipHide);
 // the tip behind its trigger. Cheaper to drop it than to track it.
 addEventListener("scroll", tipHide, true);
 addEventListener("resize", tipHide);
+addEventListener("resize", () => fitTable());
 addEventListener("keydown", (e) => { if (e.key === "Escape") tipHide(); });
 
 // ── toasts ────────────────────────────────────────────────────────────
@@ -2461,14 +2468,27 @@ const money = (tenths) => `£${(tenths / 10).toFixed(1)}m`;
 
 // value INCLUDES the bank - a GW1 squad that left £1.0m unspent still
 // reports £100.0m - so the squad's own worth is the difference.
-const valueTip = (r) => `${money(r.value - r.bank)} squad + ${money(r.bank)} in the bank`;
+const valueTip = (r) => `${money(r.value - r.bank)} squad + ${money(r.bank)} in the bank${
+  r.valueChange == null ? ""
+    : r.valueChange === 0 ? " · unchanged since the previous gameweek"
+    : ` · ${r.valueChange > 0 ? "up" : "down"} ${money(Math.abs(r.valueChange))} since the previous gameweek`}`;
+
+// The change since the previous gameweek, in the same arrow-and-hue as a
+// rank movement: the arrow says which way, the colour only repeats it.
+// Nothing at all when flat or unknown - a column of "—" beside every price
+// that did not move would bury the ones that did.
+function valueMove(d) {
+  if (!d) return "";
+  const n = (Math.abs(d) / 10).toFixed(1);
+  return d > 0 ? ` <span class="move up">↑${n}</span>` : ` <span class="move down">↓${n}</span>`;
+}
 
 // Value on top, the bank beneath it in the same small type as the points
 // gap under the rank. Sorting is by value; the bank is read, not ranked.
 const valueCol = (has) => ({ key: "value", label: "Value", sortLabel: "Team value", num: true,
-  tip: "Team value including the bank, with what is left in the bank beneath",
+  tip: "Team value including the bank, its change since the previous gameweek, and what is left in the bank beneath",
   cell: (r) => has(r)
-    ? `<span class="money"><span class="num">${money(r.value)}</span><span class="gap">${money(r.bank)}<span class="u">bank</span></span></span>`
+    ? `<span class="money"><span class="num">${money(r.value)}${valueMove(r.valueChange)}</span><span class="gap">${money(r.bank)}<span class="u">bank</span></span></span>`
     : NIL,
   title: (r) => has(r) ? valueTip(r) : "" });
 
@@ -2636,6 +2656,15 @@ function rowPositions() {
 // on - which the browser renders as a slide from old position to new.
 // A plain CSS transition can't do this: the elements are destroyed and
 // recreated by innerHTML, so there is no continuous element to animate.
+// Tightens the gutters on a table that does not fit - see .dense. Measured
+// with full gutters first, so a table that has room is never tightened.
+function fitTable() {
+  const sc = $("panel").querySelector(".table-scroll");
+  if (!sc) return;
+  sc.classList.remove("dense");
+  if (sc.scrollWidth > sc.clientWidth) sc.classList.add("dense");
+}
+
 function flipRows(before) {
   if (!before.size || prefersReducedMotion()) return;
   const moved = [];
@@ -2704,7 +2733,7 @@ function hitBadge(n, tip) {
 
 function moneyFacts(r) {
   return [
-    labelled("Value", money(r.value), valueTip(r)),
+    labelled("Value", money(r.value) + valueMove(r.valueChange), valueTip(r)),
     labelled("Bank", money(r.bank), `${money(r.bank)} left unspent`),
   ];
 }
@@ -2897,6 +2926,7 @@ function render(fresh) {
     <h2 class="eyebrow panel-head">${label}${pill}</h2>
     ${list}
     ${notes(state.view)}`;
+  fitTable();
   flipRows(before);
 
   $("panel").querySelectorAll("th.sortable").forEach((th) => {

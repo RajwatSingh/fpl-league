@@ -112,4 +112,32 @@ func TestSeasonForValueIsLatest(t *testing.T) {
 	if s.Value != 1004 || s.Bank != 12 {
 		t.Fatalf("got value %d bank %d, want 1004 / 12", s.Value, s.Bank)
 	}
+	if s.ValueChange == nil || *s.ValueChange != 4 {
+		t.Fatalf("got value change %v, want 4", s.ValueChange)
+	}
+}
+
+func TestValueChange(t *testing.T) {
+	// GW3 missing: a manager who joined late or a gap in the data compares
+	// against the latest week actually played, not a week that isn't there.
+	rows := []GWHistory{{Event: 1, Value: 1000}, {Event: 2, Value: 1003}, {Event: 4, Value: 1001}}
+	cases := []struct {
+		gw   int
+		want *int
+	}{{1, nil}, {2, ptr(3)}, {3, nil}, {4, ptr(-2)}}
+	for _, c := range cases {
+		got := valueChange(rows, c.gw)
+		if (got == nil) != (c.want == nil) || (got != nil && *got != *c.want) {
+			t.Errorf("GW%d: got %v, want %v", c.gw, deref(got), deref(c.want))
+		}
+	}
+}
+
+func ptr(n int) *int { return &n }
+
+func deref(p *int) any {
+	if p == nil {
+		return nil
+	}
+	return *p
 }
