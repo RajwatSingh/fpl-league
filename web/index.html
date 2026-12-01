@@ -469,6 +469,9 @@ tbody tr.row:hover { background: var(--n1); }
 .gap { font-family: var(--mono); font-size: 0.6875rem; color: var(--n5); white-space: nowrap; }
 .gap .u { font-size: 0.5625rem; color: var(--n4); margin-left: 0.15em; letter-spacing: 0.04em; }
 .who { display: flex; flex-direction: column; line-height: 1.3; }
+/* Team value over what is left in the bank: one column, not two, because a
+   second money column pushed Total off the right edge of the table. */
+.money { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; }
 .who .name { color: var(--n8); }
 .who .team { font-size: 0.75rem; color: var(--n6); }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -2453,6 +2456,22 @@ function rankCell(r, ctx, extra) {
   return `<span class="rankcell"><span class="rankline"><span class="rank">${r.leagueRank}</span>${extra ? " " + extra : ""}</span>${gap}</span>`;
 }
 
+// The API counts money in tenths of a million; the site prints £104.4m.
+const money = (tenths) => `£${(tenths / 10).toFixed(1)}m`;
+
+// value INCLUDES the bank - a GW1 squad that left £1.0m unspent still
+// reports £100.0m - so the squad's own worth is the difference.
+const valueTip = (r) => `${money(r.value - r.bank)} squad + ${money(r.bank)} in the bank`;
+
+// Value on top, the bank beneath it in the same small type as the points
+// gap under the rank. Sorting is by value; the bank is read, not ranked.
+const valueCol = (has) => ({ key: "value", label: "Value", sortLabel: "Team value", num: true,
+  tip: "Team value including the bank, with what is left in the bank beneath",
+  cell: (r) => has(r)
+    ? `<span class="money"><span class="num">${money(r.value)}</span><span class="gap">${money(r.bank)}<span class="u">bank</span></span></span>`
+    : NIL,
+  title: (r) => has(r) ? valueTip(r) : "" });
+
 // ── column definitions ────────────────────────────────────────────────
 const gwCols = [
   { key: "leagueRank", label: "#", sortLabel: "League rank", cell: (r, ctx) => rankCell(r, ctx, movement(r.leagueRank, r.lastRank)) },
@@ -2478,6 +2497,7 @@ const gwCols = [
       ? `<span class="num${r.toPlay ? "" : " dim"}">${r.toPlay}</span>`
       : NIL,
     title: (r) => r.played ? `${r.toPlay} yet to play · ${r.playingNow} playing now · ${r.finishedPlaying} finished (of ${r.squadCount})` : "not in this gameweek" },
+  valueCol((r) => r.played),
   { key: "total", label: "Total", num: true, tip: "Season points, net of every hit", cell: (r) => `<span class="num total">${r.total}</span>` },
 ];
 
@@ -2485,6 +2505,9 @@ const seasonCols = [
   { key: "leagueRank", label: "#", sortLabel: "League rank", cell: (r, ctx) => rankCell(r, ctx) },
   { key: "manager", label: "Team", cell: (r) => `<span class="who"><span class="name">${esc(r.entry)}</span><span class="team">${esc(r.manager)}</span></span>` },
   { key: "total", label: "Total", num: true, tip: "Season points, net of every hit", cell: (r) => `<span class="num total">${r.total}</span>` },
+  // Where the squad stands now, so it sits with the other standing figure
+  // rather than at the far end, past the chips, where it would scroll away.
+  valueCol((r) => r.value > 0),
   { key: "gwWins", label: "Wins", sortLabel: "Gameweek wins", num: true, tip: "Gameweeks this team posted the top score", has: (rows) => rows.some((r) => r.gwWins),
     cell: (r) =>
       seasonTally(r.gwWins, "win", "star", r.gwWinWeeks && r.gwWinWeeks.map((w) => "GW" + w), "Gameweek wins:") },
@@ -2679,6 +2702,13 @@ function hitBadge(n, tip) {
   return `<span class="badge hitb" data-tip="${esc(tip)}">${icon("card")}−${n}</span>`;
 }
 
+function moneyFacts(r) {
+  return [
+    labelled("Value", money(r.value), valueTip(r)),
+    labelled("Bank", money(r.bank), `${money(r.bank)} left unspent`),
+  ];
+}
+
 function gwRail(r) {
   const out = [];
   if (r.wonGw) out.push(MARK.win);
@@ -2697,6 +2727,7 @@ function gwRail(r) {
     // Monday would be a column of nothing, and the point of the rail is
     // that it carries what is still true.
     if (r.toPlay) out.push(fact("clock", r.toPlay, `${r.toPlay} still to play · ${r.playingNow} playing now`));
+    out.push(...moneyFacts(r));
   }
   return out.join("") + honourGroup(r);
 }
@@ -2710,6 +2741,7 @@ function seasonRail(r) {
   // A zero here is not a fact about the season, it is an empty column - and
   // twenty-five of them down a phone screen is what the rail exists to avoid.
   if (r.transfersTotal) out.push(fact("sub", r.transfersTotal, `${r.transfersTotal} transfers this season`));
+  if (r.value) out.push(...moneyFacts(r));
   return out.join("") + honourGroup(r);
 }
 

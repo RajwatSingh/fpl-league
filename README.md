@@ -54,7 +54,7 @@ Gullu League, Ashav Shrestha shows a bench of `22^` and no bench badge, while
 Rajan Thapa shows `22` and takes it. The first 22 was scored by a boosted bench
 and counted; the second was genuinely thrown away.
 
-## Two things the output accounts for
+## Three things the output accounts for
 
 **GW is net of the hit.** The API's `points` field is gross — it does not subtract
 `event_transfers_cost`, and neither does the league standings `event_total`. The GW
@@ -65,6 +65,12 @@ week because all 15 picks count. Where that happens the gameweek view recomputes
 real bench from `picks` + `event/{gw}/live/` and marks it with `*`. The `-season`
 view does not (it would cost an extra two calls per manager per BB week), so its
 BENCHED column reads 0 for those weeks.
+
+**Team value includes the bank.** History's `value` is squad plus bank: a GW1 team
+that left £1.0m unspent still reports `1000`, not `990`. VALUE shows that figure
+as the FPL community quotes it, BANK shows the unspent part, and the squad's own
+worth is the difference (the web page's tooltip spells it out). The gameweek view
+reads the selected week; `-season` reads the latest.
 
 ## Web UI
 

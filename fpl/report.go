@@ -44,6 +44,12 @@ type ManagerGW struct {
 	OverallRank int    `json:"overallRank"`
 	Chip        string `json:"chip"`
 
+	// Value is the team value at this gameweek in tenths of a million, and it
+	// INCLUDES Bank: a GW1 squad that left £1.0m unspent still reports 1000.
+	// The squad's own worth is Value - Bank.
+	Value int `json:"value"`
+	Bank  int `json:"bank"`
+
 	// Bench is points_on_bench, except during a Bench Boost where the API
 	// reports 0 and we recompute the real figure from picks + live data.
 	Bench          int           `json:"bench"`
@@ -198,6 +204,11 @@ type ManagerSeason struct {
 	BestGW         int        `json:"bestGw"`
 	BestGWPoints   int        `json:"bestGwPoints"`
 	ChipsUsed      []ChipPlay `json:"chipsUsed"`
+
+	// Value and Bank as of the latest gameweek played, in tenths of a
+	// million. Value includes Bank, as on ManagerGW.
+	Value int `json:"value"`
+	Bank  int `json:"bank"`
 
 	// Weekly honours, tallied across every gameweek played so far.
 	GWWins        int      `json:"gwWins"`
@@ -434,6 +445,8 @@ func (c *Client) BuildReport(ctx context.Context, leagueID int, opts Options) (*
 			gw.OverallRank = h.OverallRank
 			gw.Bench = h.PointsOnBench
 			gw.Transfers = h.EventTransfers
+			gw.Value = h.Value
+			gw.Bank = h.Bank
 
 			// entry/history/ is cached by FPL and lags well behind live play,
 			// so prefer a live figure while the gameweek is still live.
@@ -714,6 +727,10 @@ func seasonFor(d entryData) ManagerSeason {
 		LeagueRank: d.row.Rank,
 		Total:      d.row.Total,
 		ChipsUsed:  d.history.Chips,
+	}
+	if n := len(d.history.Current); n > 0 {
+		last := d.history.Current[n-1]
+		s.Value, s.Bank = last.Value, last.Bank
 	}
 	for _, h := range d.history.Current {
 		s.BenchTotal += h.PointsOnBench

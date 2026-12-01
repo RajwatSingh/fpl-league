@@ -111,10 +111,10 @@ func printGameweek(rep *fpl.Report, sortBy string, detail bool) {
 	sortGameweek(rows, sortBy)
 
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(w, "#\tMANAGER\tTEAM\tGW\tHIT\tBENCH\tCHIP\tTF\tGW RANK\tTOTAL")
+	fmt.Fprintln(w, "#\tMANAGER\tTEAM\tGW\tHIT\tBENCH\tCHIP\tTF\tGW RANK\tVALUE\tBANK\tTOTAL")
 	for _, r := range rows {
 		if !r.Played {
-			fmt.Fprintf(w, "%d\t%s\t%s\t—\t—\t—\t—\t—\t—\t%d\n",
+			fmt.Fprintf(w, "%d\t%s\t%s\t—\t—\t—\t—\t—\t—\t—\t—\t%d\n",
 				r.LeagueRank, trunc(r.Manager, 20), trunc(r.Entry, 20), r.Total)
 			continue
 		}
@@ -126,14 +126,16 @@ func printGameweek(rep *fpl.Report, sortBy string, detail bool) {
 		if r.Hit > 0 {
 			hit = fmt.Sprintf("-%d", r.Hit)
 		}
-		fmt.Fprintf(w, "%d\t%s\t%s\t%d\t%s\t%s\t%s\t%d\t%s\t%d\n",
+		fmt.Fprintf(w, "%d\t%s\t%s\t%d\t%s\t%s\t%s\t%d\t%s\t%s\t%s\t%d\n",
 			r.LeagueRank, trunc(r.Manager, 20)+badges(r), trunc(r.Entry, 18),
-			r.NetPoints, hit, bench, dash(r.Chip), r.Transfers, comma(r.GWRank), r.Total)
+			r.NetPoints, hit, bench, dash(r.Chip), r.Transfers, comma(r.GWRank),
+			money(r.Value), money(r.Bank), r.Total)
 	}
 	w.Flush()
 
 	fmt.Println("\nGW is net of the transfer hit.  * = won this gameweek  ~ = most points benched")
 	fmt.Println("A bench value ending in ^ is recomputed because Bench Boost reports 0.")
+	fmt.Println("VALUE is team value including what is in the BANK.")
 
 	if detail {
 		printTransferDetail(rep, rows)
@@ -215,7 +217,7 @@ func printSeason(rep *fpl.Report, sortBy string) {
 	sortSeason(rows, sortBy)
 
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(w, "#\tMANAGER\tTEAM\tTOTAL\tWINS\tMONTHS\tBENCH W\tBENCHED\tHITS\tTF\tBEST GW\tCHIPS USED")
+	fmt.Fprintln(w, "#\tMANAGER\tTEAM\tTOTAL\tWINS\tMONTHS\tBENCH W\tBENCHED\tHITS\tTF\tBEST GW\tVALUE\tBANK\tCHIPS USED")
 	for _, r := range rows {
 		best := "—"
 		if r.BestGW > 0 {
@@ -225,14 +227,19 @@ func printSeason(rep *fpl.Report, sortBy string) {
 		if r.HitsTotal > 0 {
 			hits = fmt.Sprintf("-%d", r.HitsTotal)
 		}
-		fmt.Fprintf(w, "%d\t%s\t%s\t%d\t%s\t%s\t%s\t%d\t%s\t%d\t%s\t%s\n",
+		fmt.Fprintf(w, "%d\t%s\t%s\t%d\t%s\t%s\t%s\t%d\t%s\t%d\t%s\t%s\t%s\t%s\n",
 			r.LeagueRank, trunc(r.Manager, 20), trunc(r.Entry, 18),
 			r.Total, count(r.GWWins), count(r.MonthWins), count(r.BenchWins), r.BenchTotal, hits,
-			r.TransfersTotal, best, chipList(r.ChipsUsed))
+			r.TransfersTotal, best, money(r.Value), money(r.Bank), chipList(r.ChipsUsed))
 	}
 	w.Flush()
 	fmt.Println("\nWINS is gameweeks won on net points; BENCH W is gameweeks with the most points benched.")
 	fmt.Println("BENCHED is season-long points left on the bench (0 for any Bench Boost week).")
+}
+
+// money renders the API's tenths of a million as the FPL site does: £104.4m.
+func money(tenths int) string {
+	return fmt.Sprintf("£%d.%dm", tenths/10, tenths%10)
 }
 
 func chipList(chips []fpl.ChipPlay) string {

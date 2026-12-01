@@ -101,3 +101,15 @@ func TestNetTransfersPairsEveryone(t *testing.T) {
 		}
 	}
 }
+
+// The season row carries the latest gameweek's money, not the first's.
+func TestSeasonForValueIsLatest(t *testing.T) {
+	d := entryData{history: &History{Current: []GWHistory{
+		{Event: 1, Value: 1000, Bank: 5},
+		{Event: 2, Value: 1004, Bank: 12},
+	}}}
+	s := seasonFor(d)
+	if s.Value != 1004 || s.Bank != 12 {
+		t.Fatalf("got value %d bank %d, want 1004 / 12", s.Value, s.Bank)
+	}
+}
